@@ -5,6 +5,7 @@ import { SpotifyPlugin } from "@distube/spotify";
 import { SoundCloudPlugin } from "@distube/soundcloud";
 import ffmpegPath from "ffmpeg-static";
 import { is247 } from "../utils/settings247.js";
+import { setMusicVoiceStatus, clearMusicVoiceStatus } from "../utils/voiceStatus.js";
 
 export function initDisTube(client) {
   client.leaveTimeouts = new Map();
@@ -32,6 +33,10 @@ export function initDisTube(client) {
   client.distube
     .on("playSong", (queue, song) => {
       cancelLeaveTimeout(queue.id);
+      const channelId = queue.voice?.channelId;
+      if (channelId) {
+        setMusicVoiceStatus(client, queue.id, channelId, song.name).catch(() => {});
+      }
       queue.textChannel?.send(`➥ _ɴᴏᴡ ᴘʟᴀʏɪɴɢ:_ **${song.name}** - \`${song.formattedDuration}\``).catch(() => {});
     })
     .on("addSong", (queue, song) => {
@@ -62,6 +67,9 @@ export function initDisTube(client) {
       client.leaveTimeouts.set(queue.id, timeout);
     })
     .on("finish", queue => {
+      const channelId = queue.voice?.channelId;
+      clearMusicVoiceStatus(client, queue.id, channelId).catch(() => {});
+
       if (is247(queue.id)) {
         queue.textChannel?.send("➥ _ǫᴜᴇᴜᴇ ꜰɪɴɪꜱʜᴇᴅ! (24/7 ᴍᴏᴅᴇ ɪꜱ ᴀᴄᴛɪᴠᴇ: ʙᴏᴛ ᴡɪʟʟ ꜱᴛᴀʏ ɪɴ ᴠᴏɪᴄᴇ)._").catch(() => {});
         return;
@@ -90,6 +98,7 @@ export function initDisTube(client) {
     })
     .on("disconnect", queue => {
       cancelLeaveTimeout(queue.id);
+      clearMusicVoiceStatus(client, queue.id, queue.voice?.channelId).catch(() => {});
       queue.textChannel?.send("➥ _ᴅɪꜱᴄᴏɴɴᴇᴄᴛᴇᴅ ꜰʀᴏᴍ ᴠᴏɪᴄᴇ ᴄʜᴀɴɴᴇʟ._").catch(() => {});
     })
     .on("error", (e, queue) => {

@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "start": "node src/index.js",
-    "deploy": "node src/deploy-commands.js"
+    "deploy": "node src/deploy-commands.js",
+    "test": "node scratch/test-full-audit.js"
   },
   "dependencies": {
     "@discordjs/voice": "^0.19.2",

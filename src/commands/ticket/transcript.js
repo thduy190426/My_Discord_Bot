@@ -1,5 +1,6 @@
 import { SlashCommandBuilder, PermissionFlagsBits, MessageFlags } from "discord.js";
 import discordTranscripts from "discord-html-transcripts";
+import { isTicketChannel } from "../../utils/tickets.js";
 
 export const data = new SlashCommandBuilder()
   .setName("transcript")
@@ -8,7 +9,7 @@ export const data = new SlashCommandBuilder()
 
 export async function execute(interaction) {
   try {
-    if (!interaction.channel.name.startsWith("ticket-")) {
+    if (!isTicketChannel(interaction.channel)) {
       return await interaction.reply({ content: "➥ _ᴛʜɪꜱ ᴄᴏᴍᴍᴀɴᴅ ᴄᴀɴ ᴏɴʟʏ ʙᴇ ᴜꜱᴇᴅ ɪɴ ᴀ ᴛɪᴄᴋᴇᴛ ᴄʜᴀɴɴᴇʟ!_", flags: MessageFlags.Ephemeral });
     }
 

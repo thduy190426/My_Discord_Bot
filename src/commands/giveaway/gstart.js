@@ -13,6 +13,8 @@ export const data = new SlashCommandBuilder()
     option.setName("winners")
       .setDescription("How many winners")
       .setRequired(true)
+      .setMinValue(1)
+      .setMaxValue(50)
   )
   .addStringOption(option => 
     option.setName("prize")
@@ -27,8 +29,23 @@ export async function execute(interaction) {
     const winnerCount = interaction.options.getInteger("winners");
     const prize = interaction.options.getString("prize");
 
+    const durationMs = ms(duration.trim());
+    if (typeof durationMs !== "number" || !Number.isFinite(durationMs) || durationMs < 10_000) {
+      return await interaction.reply({
+        content: "➥ _ᴛʜờɪ ɢɪᴀɴ ᴋʜôɴɢ ʜợᴘ ʟệ! (Tối thiểu `10s`, ví dụ: `1m`, `1h`, `1d`)._",
+        flags: MessageFlags.Ephemeral
+      });
+    }
+
+    if (!winnerCount || winnerCount < 1) {
+      return await interaction.reply({
+        content: "➥ _ꜱố ɴɢườɪ ᴛʜắɴɢ ᴘʜảɪ ʟớɴ ʜơɴ ʜᴏặᴄ ʙằɴɢ `1`!_",
+        flags: MessageFlags.Ephemeral
+      });
+    }
+
     await interaction.client.giveawaysManager.start(interaction.channel, {
-      duration: ms(duration),
+      duration: durationMs,
       winnerCount,
       prize,
       hostedBy: interaction.user,

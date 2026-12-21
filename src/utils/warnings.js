@@ -27,15 +27,19 @@ export function addWarning(guildId, userId, reason, moderatorId) {
     warnings[guildId][userId] = [];
   }
   
-  warnings[guildId][userId].push({
-    id: warnings[guildId][userId].length + 1,
+  const userWarnings = warnings[guildId][userId];
+  const maxId = userWarnings.reduce((max, w) => Math.max(max, Number(w.id) || 0), 0);
+  const newId = maxId + 1;
+
+  userWarnings.push({
+    id: newId,
     reason: reason,
     moderatorId: moderatorId,
     timestamp: Date.now()
   });
   
-  saveWarnings(warnings);
-  return warnings[guildId][userId].length;
+  saveWarnings(warnings).catch(err => console.error("[Warnings] Failed to save:", err));
+  return userWarnings.length;
 }
 
 export function clearWarnings(guildId, userId) {
@@ -49,7 +53,7 @@ export function clearWarnings(guildId, userId) {
   }
   
   delete warnings[guildId][userId];
-  saveWarnings(warnings);
+  saveWarnings(warnings).catch(err => console.error("[Warnings] Failed to save:", err));
   return true;
 }
 

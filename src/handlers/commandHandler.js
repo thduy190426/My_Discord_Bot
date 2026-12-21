@@ -23,10 +23,15 @@ export async function loadCommands(client) {
   const commandFiles = getAllCommandFiles(commandsPath);
 
   for (const filePath of commandFiles) {
+    const relativePath = path.relative(commandsPath, filePath).replace(/\\/g, "/");
+    const category = relativePath.includes("/") ? relativePath.split("/")[0] : "general";
     const fileUrl = pathToFileURL(filePath).href;
     const command = await import(fileUrl);
     if (command.data && command.execute) {
-      client.commands.set(command.data.name, command);
+      client.commands.set(command.data.name, {
+        ...command,
+        category,
+      });
     }
   }
 

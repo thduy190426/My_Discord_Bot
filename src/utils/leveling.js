@@ -12,9 +12,11 @@ function getDB() {
     return memoryDB;
 }
 
-async function saveDB() {
+function saveDB() {
     if (!memoryDB) return;
-    await safeWriteJSON(dbPath, memoryDB);
+    safeWriteJSON(dbPath, memoryDB).catch(err => {
+        console.error("[Leveling] Không thể lưu dữ liệu levels.json:", err);
+    });
 }
 
 export function getXPNeeded(level) {
@@ -45,6 +47,42 @@ export function addXP(guildId, userId, xpToAdd) {
         user,
         leveledUp
     };
+}
+
+export function removeXP(guildId, userId, xpToRemove) {
+    const db = getDB();
+    if (!db[guildId]) db[guildId] = {};
+    if (!db[guildId][userId]) db[guildId][userId] = { xp: 0, level: 0 };
+
+    const user = db[guildId][userId];
+    let remaining = Math.max(0, xpToRemove);
+
+    while (remaining > 0 && (user.level > 0 || user.xp > 0)) {
+        if (user.xp >= remaining) {
+            user.xp -= remaining;
+            remaining = 0;
+        } else {
+            remaining -= user.xp;
+            if (user.level > 0) {
+                user.level -= 1;
+                user.xp = getXPNeeded(user.level);
+            } else {
+                user.xp = 0;
+                remaining = 0;
+            }
+        }
+    }
+
+    saveDB();
+    return user;
+}
+
+export function resetXP(guildId, userId) {
+    const db = getDB();
+    if (!db[guildId]) db[guildId] = {};
+    db[guildId][userId] = { xp: 0, level: 0 };
+    saveDB();
+    return db[guildId][userId];
 }
 
 export function getUser(guildId, userId) {

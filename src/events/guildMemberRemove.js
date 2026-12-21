@@ -5,15 +5,13 @@ export default {
   name: "guildMemberRemove",
   async execute(member) {
     const config = loadWelcomeConfig();
-    const guildId = member.guild.id;
-    let channelId = config[guildId]?.channelId;
+    const guildCfg = config[member.guild.id] || {};
+    if (guildCfg.enabled === false) return;
 
-    let leaveChannel;
-    if (channelId) {
-      leaveChannel = member.guild.channels.cache.get(channelId);
-    } else {
-      leaveChannel = member.guild.systemChannel;
-    }
+    const channelId = guildCfg.leaveChannelId || guildCfg.channelId;
+    const leaveChannel = channelId
+      ? member.guild.channels.cache.get(channelId)
+      : member.guild.systemChannel;
 
     if (!leaveChannel) return;
 
@@ -30,5 +28,5 @@ export default {
     } catch (error) {
       console.error(`Could not send leave message in ${member.guild.name}:`, error);
     }
-  }
+  },
 };

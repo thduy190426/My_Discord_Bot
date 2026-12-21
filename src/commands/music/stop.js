@@ -1,4 +1,5 @@
 import { SlashCommandBuilder, MessageFlags } from "discord.js";
+import { clearMusicVoiceStatus } from "../../utils/voiceStatus.js";
 
 export const data = new SlashCommandBuilder()
   .setName("stop")
@@ -18,6 +19,7 @@ export async function execute(interaction) {
     }
 
     await interaction.client.distube.stop(interaction);
+    clearMusicVoiceStatus(interaction.client, interaction.guild.id, voiceChannel.id).catch(() => {});
     await interaction.reply("➥ _ᴍᴜꜱɪᴄ ꜱᴛᴏᴘᴘᴇᴅ ᴀɴᴅ ǫᴜᴇᴜᴇ ᴄʟᴇᴀʀᴇᴅ!_");
   } catch (error) {
     console.error("Error in /stop:", error);

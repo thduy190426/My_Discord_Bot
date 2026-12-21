@@ -1,5 +1,6 @@
 import { EmbedBuilder } from "discord.js";
 import { sendModLog } from "../utils/modlog.js";
+import { recordDeletedMessage } from "../utils/snipe.js";
 
 export default {
   name: "messageDelete",
@@ -8,6 +9,8 @@ export default {
       if (!message || !message.guild) return;
       if (message.author?.bot) return;
       if (!message.content && (!message.attachments || message.attachments.size === 0)) return;
+
+      recordDeletedMessage(message);
 
       const authorTag = message.author?.tag || "Unknown User";
       const authorAvatar = message.author ? message.author.displayAvatarURL() : undefined;

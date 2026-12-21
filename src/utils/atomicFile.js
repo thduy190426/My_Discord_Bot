@@ -62,6 +62,7 @@ export async function safeWriteJSON(filePath, data) {
       try {
         await fs.promises.copyFile(filePath, bakPath);
       } catch (cpErr) {
+        console.warn(`[AtomicFile] Không thể tạo backup cho ${filePath}:`, cpErr.message);
       }
     }
 

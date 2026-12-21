@@ -17,7 +17,7 @@ export async function saveModlogConfig(config) {
   await safeWriteJSON(configPath, memoryConfig);
 }
 
-export async function sendModLog(client, guildId, embed) {
+export async function sendModLog(client, guildId, embed, files = undefined) {
   const config = getModlogConfig();
   const channelId = config[guildId];
 
@@ -26,7 +26,9 @@ export async function sendModLog(client, guildId, embed) {
   try {
     const channel = await client.channels.fetch(channelId);
     if (channel && channel.isTextBased()) {
-      await channel.send({ embeds: [embed] });
+      const payload = { embeds: [embed] };
+      if (files && files.length > 0) payload.files = files;
+      await channel.send(payload);
     }
   } catch (error) {
     console.error(`Failed to send modlog for guild ${guildId}:`, error);

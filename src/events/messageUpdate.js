@@ -1,5 +1,6 @@
 import { EmbedBuilder } from "discord.js";
 import { sendModLog } from "../utils/modlog.js";
+import { recordEditedMessage } from "../utils/snipe.js";
 
 export default {
   name: "messageUpdate",
@@ -9,6 +10,8 @@ export default {
       if (oldMessage?.author?.bot || newMessage?.author?.bot) return;
       if (oldMessage?.content === newMessage?.content) return;
       if (!oldMessage?.content && !newMessage?.content) return;
+
+      recordEditedMessage(oldMessage, newMessage);
 
       const authorTag = newMessage.author?.tag || oldMessage?.author?.tag || "Unknown User";
       const authorAvatar = newMessage.author ? newMessage.author.displayAvatarURL() : undefined;

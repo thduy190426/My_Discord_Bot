@@ -1,4 +1,4 @@
-import { SlashCommandBuilder, PermissionsBitField, EmbedBuilder } from 'discord.js';
+import { SlashCommandBuilder, PermissionsBitField, EmbedBuilder, MessageFlags } from 'discord.js';
 import { addXP } from '../../utils/leveling.js';
 
 export const data = new SlashCommandBuilder()
@@ -21,7 +21,7 @@ export const data = new SlashCommandBuilder()
 export async function execute(interaction) {
 
     if (!interaction.member.permissions.has(PermissionsBitField.Flags.Administrator)) {
-        return interaction.reply({ content: '❌ Bạn không có quyền sử dụng lệnh này!', ephemeral: true });
+        return interaction.reply({ content: '❌ Bạn không có quyền sử dụng lệnh này!', flags: MessageFlags.Ephemeral });
     }
 
     const targetUser = interaction.options.getUser('user');
@@ -29,7 +29,7 @@ export async function execute(interaction) {
     const guildId = interaction.guild.id;
 
     if (targetUser.bot) {
-        return interaction.reply({ content: '❌ Không thể cộng XP cho bot!', ephemeral: true });
+        return interaction.reply({ content: '❌ Không thể cộng XP cho bot!', flags: MessageFlags.Ephemeral });
     }
 
     try {
@@ -52,6 +52,6 @@ export async function execute(interaction) {
         
     } catch (error) {
         console.error("Lỗi khi dùng lệnh addxp:", error);
-        await interaction.reply({ content: '❌ Có lỗi xảy ra khi cộng XP.', ephemeral: true });
+        await interaction.reply({ content: '❌ Có lỗi xảy ra khi cộng XP.', flags: MessageFlags.Ephemeral });
     }
 }

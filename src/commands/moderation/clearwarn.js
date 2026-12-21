@@ -53,7 +53,7 @@ export async function execute(interaction) {
       message = `➥ _ᴄʟᴇᴀʀᴇᴅ ᴀʟʟ **${count}** ᴡᴀʀɴɪɴɢꜱ ꜰʀᴏᴍ **${member.user.tag}**._`;
     }
 
-    saveWarnings(warnings);
+    await saveWarnings(warnings);
 
     const embed = new EmbedBuilder()
       .setTitle("ᴡᴀʀɴɪɴɢꜱ ᴄʟᴇᴀʀᴇᴅ")
