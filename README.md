@@ -1,81 +1,80 @@
 # Houtarou Oreki — Discord Bot
 
-Bot Discord đa năng xây dựng bằng **Node.js (ESM)**, **Discord.js v14** và **DisTube v5**. Tích hợp phát nhạc 24/7, quản trị tự động (AutoMod), ticket hỗ trợ, hệ thống cấp độ (chat & voice), giveaway, tự chọn vai trò, tiện ích thông báo/nhắc nhở, đồng bộ trạng thái kênh thoại và trợ thủ nhiệm vụ **OwO Bot**.
+A modular, multi-purpose Discord bot built with **Node.js (ESM)**, **Discord.js v14**, and **DisTube v5**. It includes 24/7 audio streaming, configurable AutoMod, support tickets, chat & voice leveling, giveaways, self-role panels, reminders/announcements, voice channel status syncing, and an **OwO Bot** quest & reset reminder assistant.
 
-## Tính năng chính
+## Key Features
 
-- **Nhạc (DisTube v5):** Phát từ YouTube, Spotify, SoundCloud và `yt-dlp`; tự lọc tham số playlist radio (`list=RD`), chế độ treo **24/7** tự kết nối lại khi restart, nút điều khiển trực tiếp trong `/nowplaying`, phân trang `/queue`, tua bài `/seek`, di chuyển/xóa bài.
-- **Trạng thái kênh thoại (`/voicestatus`):** Đặt preset hoặc tùy chỉnh, tự ưu tiên hiển thị tên bài hát đang phát và khôi phục trạng thái thủ công khi dừng nhạc.
-- **Quản trị & AutoMod:** Ban, kick, timeout, mute, warn (ID không trùng), xóa tin nhắn (`/clear amount|all`), lock/unlock, slowmode, modlog; `/automod` bật/tắt lọc từ cấm, link lừa đảo, chống spam và miễn trừ kênh/role.
-- **Ticket hỗ trợ:** Bảng nút bấm tạo ticket riêng, kiểm tra quyền đóng ticket, tự động xuất & gửi transcript HTML vào modlog trước khi xóa kênh.
-- **Leveling & Vai trò:** Cộng XP qua chat (cooldown 60s) và voice (theo phút), thẻ `/rank` (Canvacord), `/leaderboard` tối ưu cache, thưởng role tự động khi lên cấp (`/levelrole`), chặn kênh XP, `/setautorole` và bảng tự chọn role `/rolepanel`.
-- **Tiện ích & Thông báo:** `/remind` (lưu bền vững), `/announce`, `/dm`, `/poll` (bình chọn nút bấm), `/afk`, `/snipe`, `/editsnipe`, `/setwelcome` (tách kênh welcome/leave, lời chào & banner tùy chỉnh).
-- **Trợ thủ OwO Bot:** Cẩm nang quest, checklist tương tác, tra cứu gem/mẹo, tự đếm ngược hồi chiêu (`owoh`, `owob`, `owop`, `owocookie`, `owovote`, `owodaily`) và **nhắc hằng ngày giờ reset shop vũ khí** (mặc định `15:00` UTC+7 = `00:00 PST`) về kênh cố định qua `/oworemind setchannel`.
-- **Độ ổn định:** Lưu trữ JSON nguyên tử qua `src/utils/atomicFile.js` (hàng đợi tuần tự, ghi `.tmp`, backup `.bak`, tự phục hồi khi lỗi) và `antiCrash.js`.
+- **Music (DisTube v5):** Streams from YouTube, Spotify, SoundCloud, and `yt-dlp`; strips infinite YouTube radio mix params (`list=RD`), supports persistent **24/7** voice presence with auto-reconnect on restart, interactive controls in `/nowplaying`, paginated `/queue`, `/seek`, `/move`, `/remove`, and `/clearqueue`.
+- **Voice Channel Status (`/voicestatus`):** Set preset or custom voice channel statuses; automatically prioritizes the currently playing song and restores the manual status when playback stops.
+- **Moderation & AutoMod:** Ban, kick, timeout, mute, warn (collision-free IDs), `/clear amount|all`, lock/unlock, slowmode, modlog; `/automod` toggles bad-word filtering, phishing-link blocking, anti-spam timeouts, and channel/role whitelists.
+- **Support Tickets:** Button-based private ticket creation, owner/mod permission check on close, and automatic HTML transcript archival to modlog before channel deletion.
+- **Leveling & Roles:** Awards XP via chat (60s cooldown) and voice (per minute), Canvacord `/rank` cards, cache-first `/leaderboard`, automatic role rewards (`/levelrole`), XP channel ignores, `/setautorole`, and interactive `/rolepanel` buttons.
+- **Utilities & Notifications:** Persistent `/remind`, `/announce`, `/dm`, button-based `/poll`, `/afk`, `/snipe`, `/editsnipe`, and enhanced `/setwelcome` (separate welcome/leave channels, custom message templates, banner URL, enable/disable toggle).
+- **OwO Bot Assistant:** Quest guide, interactive daily checklist, gem/tip references, persistent cooldown reminders (`owoh`, `owob`, `owop`, `owocookie`, `owovote`, `owodaily`), and a **daily weapon shop reset reminder** (default `15:00` UTC+7 / `00:00 PST`) routed to a configurable channel via `/oworemind setchannel`.
+- **Reliability:** Atomic JSON persistence via `src/utils/atomicFile.js` (FIFO write queue, `.tmp` staging, `.bak` backup & recovery) plus global `antiCrash.js` handlers.
 
-## Công nghệ sử dụng
+## Tech Stack
 
 - **Runtime:** Node.js `>= 18` (ES Modules)
-- **Thư viện chính:** `discord.js` `^14.15.3`, `distube` `^5.2.3`, `@discordjs/voice` `^0.19.2`, `ffmpeg-static`, `@distube/youtube`, `@distube/spotify`, `@distube/soundcloud`, `@distube/yt-dlp`, `canvacord`, `discord-giveaways`, `discord-html-transcripts`, `dotenv`, `ms`
+- **Dependencies:** `discord.js` `^14.15.3`, `distube` `^5.2.3`, `@discordjs/voice` `^0.19.2`, `ffmpeg-static`, `@distube/youtube`, `@distube/spotify`, `@distube/soundcloud`, `@distube/yt-dlp`, `canvacord`, `discord-giveaways`, `discord-html-transcripts`, `dotenv`, `ms`
 
-## Cấu trúc dự án
+## Project Structure
 
 ```text
 Discord_Bot_Developing/
-├── data/                 # Dữ liệu JSON (atomic read/write, *.bak/*.tmp gitignored)
-├── docs/                 # Tài liệu thiết kế & kế hoạch
-├── scratch/              # Bộ test kiểm tra tự động (npm test)
+├── data/                  # Atomic JSON state (*.bak/*.tmp gitignored)
+├── docs/                  # Design specs and implementation plans
+├── scratch/               # Automated audit & unit tests (npm test)
 ├── src/
-│   ├── index.js          # Điểm khởi chạy bot
-│   ├── deploy-commands.js# Đăng ký slash commands lên Discord
-│   ├── config/           # Cấu hình Client intents & partials
-│   ├── handlers/         # antiCrash, commandHandler, eventHandler, distubeHandler, giveawayHandler
-│   ├── commands/         # 81 slash commands chia theo 9 danh mục
-│   ├── events/           # ready, interactionCreate, messageCreate/Delete/Update, guildMemberAdd/Remove, voiceStateUpdate
-│   └── utils/            # atomicFile, automod, autorole, afk, levelConfig, leveling, modlog, owo*, reminders, settings247, snipe, tickets, voiceStatus, warnings, welcome
+│   ├── index.js           # Bot bootstrap
+│   ├── deploy-commands.js # Guild slash command deployer
+│   ├── config/            # Client intents & partials
+│   ├── handlers/          # antiCrash, commandHandler, eventHandler, distubeHandler, giveawayHandler
+│   ├── commands/          # 81 slash commands across 9 categories
+│   ├── events/            # ready, interactionCreate, messageCreate/Delete/Update, guildMemberAdd/Remove, voiceStateUpdate
+│   └── utils/             # atomicFile, automod, autorole, afk, levelConfig, leveling, modlog, owo*, reminders, settings247, snipe, tickets, voiceStatus, warnings, welcome
 ├── Dockerfile / render.yaml / ecosystem.config.cjs
 └── start-bot.bat / run-bot-hidden.vbs / pm2-start.bat / pm2-start-hidden.vbs
 ```
 
-## Cài đặt & Cấu hình
+## Setup
 
-1. **Yêu cầu Discord Developer Portal:** Bật `Server Members Intent`, `Message Content Intent` (khuyến nghị bật thêm `Presence Intent`). Cấp thêm quyền `Set Voice Channel Status` nếu dùng `/voicestatus`.
-2. **Cài đặt:**
+1. **Discord Developer Portal:** Enable `Server Members Intent` and `Message Content Intent` (`Presence Intent` recommended). Grant `Set Voice Channel Status` to use `/voicestatus`.
+2. **Install dependencies:**
    ```bash
    git clone https://github.com/thduy190426/My_Discord_Bot.git
    cd My_Discord_Bot
    npm install
    ```
-3. **Tạo file `.env`** (tham khảo `.env.example`):
+3. **Create `.env`** (see `.env.example`):
    ```env
    DISCORD_TOKEN=your_bot_token
    CLIENT_ID=your_application_id
    GUILD_ID=your_server_id
    ```
 
-## Các lệnh vận hành
+## Usage & Deployment
 
 ```bash
-npm run deploy   # Đăng ký toàn bộ 81 slash commands lên guild
-npm test         # Chạy bộ kiểm thử tự động (scratch/test-full-audit.js)
-npm start        # Khởi chạy bot
+npm run deploy   # Register all 81 slash commands to the guild
+npm test         # Run the automated test suite (scratch/test-full-audit.js)
+npm start        # Start the bot
 ```
 
-**Chạy nền / Triển khai:**
 - **PM2:** `pm2 start ecosystem.config.cjs` (`pm2 status`, `pm2 logs discord-bot`, `pm2 restart discord-bot`).
-- **Windows:** Dùng `pm2-start-hidden.vbs` / `run-bot-hidden.vbs` (hoặc `start-bot.bat` nếu muốn hiện log) kèm Task Scheduler (`At log on` & sự kiện `Power-Troubleshooter` Event ID `1` khi wake từ Sleep).
+- **Windows:** Use `pm2-start-hidden.vbs` or `run-bot-hidden.vbs` (or `start-bot.bat` for a visible console) with Task Scheduler triggers (`At log on` and `Power-Troubleshooter` Event ID `1` on wake from Sleep).
 - **Docker:**
   ```bash
   docker build -t oreki-discord-bot .
   docker run -d --name oreki-bot --env-file .env -v $(pwd)/data:/app/data oreki-discord-bot
   ```
-- **Cloud:** Có sẵn `render.yaml` cho Render (cấu hình đủ 3 biến môi trường trong `.env`).
+- **Cloud:** Includes `render.yaml` for Render (set the three `.env` variables in the dashboard).
 
-## Danh sách 81 Slash Commands (9 danh mục)
+## Command Reference (81 Commands / 9 Categories)
 
-Dùng `/help` (menu chọn theo danh mục) hoặc `/help command:<tên>` (có autocomplete) ngay trên Discord để xem chi tiết tham số.
+Use `/help` for the interactive category menu or `/help command:<name>` (with autocomplete) for option details.
 
-| Danh mục | SL | Lệnh |
+| Category | Count | Commands |
 | :--- | :---: | :--- |
 | **Music** | 19 | `/247`, `/autoplay`, `/clearqueue`, `/leave`, `/loop`, `/move`, `/nowplaying`, `/pause`, `/play`, `/previous`, `/queue`, `/remove`, `/replayhistory`, `/resume`, `/seek`, `/shuffle`, `/skip`, `/stop`, `/volume` |
 | **Moderation** | 17 | `/automod`, `/ban`, `/clear`, `/clearwarn`, `/kick`, `/lock`, `/modlog`, `/mute`, `/removetimeout`, `/setmodlog`, `/slowmode`, `/timeout`, `/unban`, `/unlock`, `/unmute`, `/warn`, `/warnings` |
@@ -87,8 +86,8 @@ Dùng `/help` (menu chọn theo danh mục) hoặc `/help command:<tên>` (có a
 | **Roles** | 4 | `/managerole`, `/rolecolor`, `/rolepanel`, `/setautorole` |
 | **Giveaway** | 3 | `/gend`, `/greroll`, `/gstart` |
 
-## Lưu ý nhanh
+## Notes
 
-- **`/clear`**: Đã tách thành `/clear amount` (1–100 tin < 14 ngày) và `/clear all` (xóa toàn bộ, kể cả tin > 14 ngày).
-- **`/oworemind`**: Gồm `status`, `toggle`, `setchannel` (đặt kênh chung nhận nhắc hồi chiêu OwO), `shop_set` (mặc định `15:00` UTC+7), `shop_status`, `shop_disable`.
-- **Giới hạn Discord:** Bot không thể tự gửi lệnh thay tài khoản người dùng để farm OwO Bot (OwO bỏ qua tin nhắn từ bot khác và self-bot vi phạm ToS).
+- **`/clear`**: Split into `/clear amount` (1–100 messages newer than 14 days) and `/clear all` (deletes the full channel history, including messages older than 14 days).
+- **`/oworemind`**: Includes `status`, `toggle`, `setchannel` (shared target channel for OwO cooldown pings), `shop_set` (defaults to `15:00` UTC+7), `shop_status`, and `shop_disable`.
+- **Discord Platform Limit:** This bot cannot execute OwO Bot commands on a user's behalf (OwO ignores bot messages, and user-account automation/self-bots violate Discord ToS).
