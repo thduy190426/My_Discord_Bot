@@ -30,7 +30,28 @@ export function initDisTube(client) {
     ],
   });
 
+  const ffmpegLogBuffers = new Map();
+  const FFMPEG_ERROR_RE = /exit:|http error|server returned|403|404|429|error|invalid|failed|unable|tls|ssl|permission|killed|signal|timed out|refused/i;
+
   client.distube
+    .on("ffmpegDebug", (debug) => {
+      const match = /^\[(\d+)\]\s*(.*)$/.exec(debug);
+      const guildId = match ? match[1] : "global";
+      const message = match ? match[2] : debug;
+      // Redact query strings on media URLs before logging
+      const sanitized = message.replace(/(https?:\/\/[^\s?]+)\?[^\s'"]+/g, "$1?<redacted>");
+
+      const buf = sanitized.startsWith("[process] spawn:")
+        ? []
+        : (ffmpegLogBuffers.get(guildId) || []);
+      buf.push(sanitized);
+      if (buf.length > 20) buf.shift();
+      ffmpegLogBuffers.set(guildId, buf);
+
+      if (FFMPEG_ERROR_RE.test(sanitized)) {
+        console.error(`[DisTube/FFmpeg][${guildId}] ${sanitized}`);
+      }
+    })
     .on("playSong", (queue, song) => {
       cancelLeaveTimeout(queue.id);
       const channelId = queue.voice?.channelId;
@@ -38,6 +59,15 @@ export function initDisTube(client) {
         setMusicVoiceStatus(client, queue.id, channelId, song.name).catch(() => {});
       }
       queue.textChannel?.send(`➥ _ɴᴏᴡ ᴘʟᴀʏɪɴɢ:_ **${song.name}** - \`${song.formattedDuration}\``).catch(() => {});
+    })
+    .on("finishSong", (queue, song) => {
+      if (song && !song.isLive && song.duration > 10 && queue.currentTime < 5) {
+        const logs = ffmpegLogBuffers.get(queue.id) || [];
+        console.error(
+          `[DisTube] Song ended prematurely (${queue.currentTime.toFixed(1)}s / ${song.duration}s): ${song.name}\n` +
+          (logs.length ? logs.map(l => `  ${l}`).join("\n") : "  (no ffmpeg debug output captured)")
+        );
+      }
     })
     .on("addSong", (queue, song) => {
       cancelLeaveTimeout(queue.id);
@@ -67,6 +97,7 @@ export function initDisTube(client) {
       client.leaveTimeouts.set(queue.id, timeout);
     })
     .on("finish", queue => {
+      ffmpegLogBuffers.delete(queue.id);
       const channelId = queue.voice?.channelId;
       clearMusicVoiceStatus(client, queue.id, channelId).catch(() => {});
 
@@ -98,14 +129,14 @@ export function initDisTube(client) {
     })
     .on("disconnect", queue => {
       cancelLeaveTimeout(queue.id);
+      ffmpegLogBuffers.delete(queue.id);
       clearMusicVoiceStatus(client, queue.id, queue.voice?.channelId).catch(() => {});
       queue.textChannel?.send("➥ _ᴅɪꜱᴄᴏɴɴᴇᴄᴛᴇᴅ ꜰʀᴏᴍ ᴠᴏɪᴄᴇ ᴄʜᴀɴɴᴇʟ._").catch(() => {});
     })
     .on("error", (e, queue) => {
+      console.error("[DisTube Error]", e);
       if (queue && queue.textChannel) {
         queue.textChannel.send(`➥ _ᴀɴ ᴇʀʀᴏʀ ᴏᴄᴄᴜʀʀᴇᴅ:_ ${e.toString().slice(0, 1970)}`).catch(() => {});
-      } else {
-        console.error("Distube Error:", e);
       }
     });
 
