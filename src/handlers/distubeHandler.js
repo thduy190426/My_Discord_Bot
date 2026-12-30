@@ -3,7 +3,7 @@ import { YouTubePlugin } from "@distube/youtube";
 import { YtDlpPlugin } from "@distube/yt-dlp";
 import { SpotifyPlugin } from "@distube/spotify";
 import { SoundCloudPlugin } from "@distube/soundcloud";
-import ffmpegPath from "ffmpeg-static";
+import ffmpegPath from "ffmpeg-for-homebridge";
 import { is247 } from "../utils/settings247.js";
 import { setMusicVoiceStatus, clearMusicVoiceStatus } from "../utils/voiceStatus.js";
 
@@ -20,7 +20,7 @@ export function initDisTube(client) {
   client.distube = new DisTube(client, {
     emitNewSongOnly: true,
     ffmpeg: {
-      path: ffmpegPath,
+      path: ffmpegPath ?? "ffmpeg",
     },
     plugins: [
       new YouTubePlugin(),
