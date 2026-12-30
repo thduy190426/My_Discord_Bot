@@ -1,11 +1,11 @@
 import { DisTube } from "distube";
-import { YouTubePlugin } from "@distube/youtube";
 import { YtDlpPlugin } from "@distube/yt-dlp";
 import { SpotifyPlugin } from "@distube/spotify";
 import { SoundCloudPlugin } from "@distube/soundcloud";
 import ffmpegPath from "ffmpeg-for-homebridge";
 import { is247 } from "../utils/settings247.js";
 import { setMusicVoiceStatus, clearMusicVoiceStatus } from "../utils/voiceStatus.js";
+import { ProxiedYouTubePlugin } from "../utils/ytStreamProxy.js";
 
 export function initDisTube(client) {
   client.leaveTimeouts = new Map();
@@ -23,7 +23,7 @@ export function initDisTube(client) {
       path: ffmpegPath ?? "ffmpeg",
     },
     plugins: [
-      new YouTubePlugin(),
+      new ProxiedYouTubePlugin(),
       new SpotifyPlugin(),
       new SoundCloudPlugin(),
       new YtDlpPlugin({ update: false }),
@@ -31,7 +31,7 @@ export function initDisTube(client) {
   });
 
   const ffmpegLogBuffers = new Map();
-  const FFMPEG_ERROR_RE = /exit:|http error|server returned|403|404|429|error|invalid|failed|unable|tls|ssl|permission|killed|signal|timed out|refused/i;
+  const FFMPEG_ERROR_RE = /exit:|http error|server returned|403|404|429|502|error|invalid|failed|unable|tls|ssl|permission|killed|signal|timed out|refused/i;
 
   client.distube
     .on("ffmpegDebug", (debug) => {
